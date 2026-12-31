@@ -30,7 +30,6 @@ but private runners running similar operating systems should also work.
 * `ubuntu-24.04-arm`
 * `ubuntu-26.04`
 * `ubuntu-24.04-arm`
-* `macos-14`
 * `macos-15`
 * `macos-15-intel`
 * `macos-26`
