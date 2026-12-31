@@ -37,12 +37,10 @@ def requested_version(value):
 def runner_platform():
     system = {"Linux": "linux", "Darwin": "macos"}.get(host_platform.system())
     machine = host_platform.machine().lower()
-    arch = {"amd64": "x86_64", "arm64": "aarch64"}.get(machine, machine)
-    if system == "macos" and arch == "aarch64":
-        arch = "arm64"
+    arch = {"amd64": "x86_64"}.get(machine, machine)
     result = f"{system}-{arch}"
     if result not in PLATFORMS:
-        raise ValueError("Supported runners are Linux and macOS on x86-64 or ARM64")
+        raise ValueError("Supported runners are Linux on x86-64 and macOS on x86-64 or ARM64")
     return result
 
 

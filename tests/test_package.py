@@ -40,7 +40,7 @@ def test_missing_manifest_fields_have_validation_errors(manifest, field):
 def test_manifest_must_match_release_and_platform(make_package, tmp_path, field):
     values = {
         "upstream": "other/repo",
-        "platform": "linux-aarch64",
+        "platform": "macos-arm64",
         "recipe": "c" * 40,
         "sha": "c" * 40,
         "abi_audited": False,

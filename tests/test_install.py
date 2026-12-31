@@ -116,8 +116,6 @@ def test_reject_refs_and_shell_text(value):
     ("system", "machine", "expected"),
     [
         ("Linux", "x86_64", "linux-x86_64"),
-        ("Linux", "aarch64", "linux-aarch64"),
-        ("Linux", "arm64", "linux-aarch64"),
         ("Darwin", "x86_64", "macos-x86_64"),
         ("Darwin", "arm64", "macos-arm64"),
     ],
@@ -209,7 +207,7 @@ def test_download_error_does_not_trigger_source_fallback(make_package, publish, 
 @pytest.mark.parametrize("problem", ["checksum", "metadata", "platform", "schema", "audit"])
 def test_invalid_package_fails_without_source_fallback(make_package, publish, installer, problem):
     updates = {
-        "platform": {"platform": "linux-aarch64"},
+        "platform": {"platform": "macos-arm64"},
         "schema": {"schema": True},
         "audit": {"abi_audited": 1},
     }.get(problem)

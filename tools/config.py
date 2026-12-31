@@ -9,7 +9,6 @@ NIGHTLY_BRANCH = "master"
 BRANCH_VERSIONS = ("nightly", "master")
 PLATFORMS = (
     "linux-x86_64",
-    "linux-aarch64",
     "macos-x86_64",
     "macos-arm64",
 )

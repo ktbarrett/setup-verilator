@@ -25,11 +25,8 @@ We only support the following official Github Runners,
 but private runners running similar operating systems should also work.
 
 * `ubuntu-22.04`
-* `ubuntu-22.04-arm`
 * `ubuntu-24.04`
-* `ubuntu-24.04-arm`
 * `ubuntu-26.04`
-* `ubuntu-24.04-arm`
 * `macos-15`
 * `macos-15-intel`
 * `macos-26`
