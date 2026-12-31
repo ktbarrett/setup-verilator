@@ -13,7 +13,7 @@ inputs:
     description: GitHub token used for metadata and downloads
     default: ${{ github.token }}
   install-dependencies:
-    description: Install missing runtime tools and source build dependencies using apt or Homebrew
+    description: Install missing runtime tools and libraries, and source build dependencies, using apt or Homebrew
     default: 'true'
   force-source:
     description: Build from source even when a binary is available

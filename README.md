@@ -42,9 +42,14 @@ but private runners running similar operating systems should also work.
 | --- | --- | --- |
 | `version` | Required | An upstream release version, with optional `v`, `nightly`, or `master` |
 | `token` | `${{ github.token }}` | Token for GitHub metadata and downloads; no write permission needed |
-| `install-dependencies` | `'true'` | Install missing runtime tools and source build dependencies |
+| `install-dependencies` | `'true'` | Install missing runtime tools and libraries, and source build dependencies |
 | `force-source` | `'false'` | Always build from source; `nightly` builds current upstream `master` |
 | `jobs` | `'2'` | Parallel compilation jobs for source builds |
+
+Verilator models with FST trace support need the `lz4` and `zlib` development files.
+When `install-dependencies` is `'true'`, the Action installs them.
+On macOS, it also adds the Homebrew `lz4` directories to `CPATH` and `LIBRARY_PATH`
+for the later steps of the job, because Apple Clang does not search the Homebrew prefix.
 
 ## Action Outputs
 

@@ -14,14 +14,46 @@ def run(command, **kwargs):
     subprocess.run(list(map(str, command)), check=True, **kwargs)
 
 
+def has_library_headers(env: dict[str, str]) -> bool:
+    """Check for the headers that Verilator models with FST trace support include."""
+    result = subprocess.run(
+        ["g++", "-E", "-x", "c++", "-"],
+        input="#include <lz4.h>\n#include <zlib.h>\n",
+        env=env,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        text=True,
+        check=False,
+    )
+    return result.returncode == 0
+
+
+def library_search_paths(platform: str) -> dict[str, str]:
+    """Return the variables that let the compiler find the installed runtime libraries."""
+    if not platform.startswith("macos-"):
+        return {}
+    # Apple Clang does not search the Homebrew prefix. Add only the lz4 prefix, so
+    # that no other Homebrew package gets onto the search paths.
+    prefix = subprocess.check_output(["brew", "--prefix", "lz4"], text=True).strip()
+    paths = {"CPATH": f"{prefix}/include", "LIBRARY_PATH": f"{prefix}/lib"}
+    # An empty entry means the current directory, so do not join an empty value.
+    return {
+        name: f"{os.environ[name]}:{path}" if os.environ.get(name) else path
+        for name, path in paths.items()
+    }
+
+
 def dependencies(platform, build, install):
     """Prepare runtime/build tools and return the environment for native commands."""
     env = os.environ.copy()
     for name in ("VERILATOR_ROOT", "VERILATOR_BIN", "VERILATOR_TEST_FLAGS", "INSTALL_TOKEN"):
         env.pop(name, None)
     macos = platform.startswith("macos-")
-    if install and macos and build:
-        run(["brew", "install", "autoconf", "bison", "flex", "help2man"], env=env)
+    if install and macos:
+        formulae = ["lz4"]
+        if build:
+            formulae += ["autoconf", "bison", "flex", "help2man"]
+        run(["brew", "install", *formulae], env=env)
     if macos and shutil.which("brew"):
         # Apple's bison is too old for current Verilator; these formulae are keg-only.
         for formula in ("bison", "flex"):
@@ -34,17 +66,17 @@ def dependencies(platform, build, install):
     if build:
         required += ["autoconf", "bison", "flex", "help2man"]
     missing = [name for name in required if not shutil.which(name, path=env["PATH"])]
-    if install and not macos and (build or missing):
+    if install and not macos and (build or missing or not has_library_headers(env)):
         if not shutil.which("apt-get"):
             raise ValueError(
-                "Automatic dependency installation requires apt-get; install build tools "
+                "Automatic dependency installation requires apt-get; install the packages "
                 "yourself and set install-dependencies: 'false'"
             )
         sudo = [] if os.geteuid() == 0 else ["sudo", "-n"]
         run([*sudo, "apt-get", "update"], env=env)
-        packages = ["g++", "make", "perl"]
+        packages = ["g++", "make", "perl", "liblz4-dev", "zlib1g-dev"]
         if build:
-            packages += ["autoconf", "bison", "flex", "help2man", "libfl-dev", "zlib1g-dev"]
+            packages += ["autoconf", "bison", "flex", "help2man", "libfl-dev"]
         run([*sudo, "apt-get", "install", "-y", "--no-install-recommends", *packages], env=env)
         missing = [name for name in required if not shutil.which(name, path=env["PATH"])]
     if missing:

@@ -17,7 +17,7 @@ from .config import (
     version,
 )
 from .github import GitHub, GitHubNotFound
-from .native import build_native, dependencies
+from .native import build_native, dependencies, library_search_paths
 from .package import extract_archive, unpack_package
 from .releases import published_package
 
@@ -144,20 +144,24 @@ def main():
     # an installation still referenced by an earlier step's outputs.
     root = Path(tempfile.mkdtemp(prefix="setup-verilator-", dir=os.environ["RUNNER_TEMP"]))
     try:
+        install_dependencies = boolean_input("INSTALL_DEPENDENCIES", "true")
         outputs = install(
             os.environ["INSTALL_VERSION"],
             RELEASE_REPOSITORY,
             os.environ.get("INSTALL_TOKEN", ""),
             root,
             jobs=int(os.environ.get("INSTALL_JOBS", "2")),
-            install_dependencies=boolean_input("INSTALL_DEPENDENCIES", "true"),
+            install_dependencies=install_dependencies,
             force_source=boolean_input("INSTALL_FORCE_SOURCE", "false"),
         )
+        # A runner may already have another installation selected through VERILATOR_ROOT.
+        variables = {"VERILATOR_ROOT": f"{outputs['path']}/share/verilator"}
+        if install_dependencies:
+            variables |= library_search_paths(runner_platform())
         with open(os.environ["GITHUB_PATH"], "a") as stream:
             stream.write(outputs["path"] + "/bin\n")
         with open(os.environ["GITHUB_ENV"], "a") as stream:
-            # A runner may already have another installation selected through this variable.
-            stream.write(f"VERILATOR_ROOT={outputs['path']}/share/verilator\n")
+            stream.writelines(f"{name}={value}\n" for name, value in variables.items())
         with open(os.environ["GITHUB_OUTPUT"], "a") as stream:
             stream.writelines(f"{name}={value}\n" for name, value in outputs.items())
     except BaseException:
